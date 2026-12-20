@@ -25,7 +25,7 @@ def dashboard():
 <html>
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="10">
+
 <title>SOC Security Dashboard</title>
 <style>
 * {box-sizing:border-box}
@@ -66,6 +66,19 @@ footer {color:#64748b;margin-top:25px;font-size:12px}
 </div>
 <div class="panel">
 <h2>Security Events</h2>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0">
+<input id="search" placeholder="Search security events"
+style="padding:10px;border-radius:6px">
+<select id="severity" style="padding:10px;border-radius:6px">
+<option value="">All severities</option>
+<option value="HIGH">High</option>
+<option value="MEDIUM">Medium</option>
+</select>
+<button onclick="exportCSV()" style="padding:10px;cursor:pointer">
+Export CSV
+</button>
+</div>
+
 <table>
 <tr><th>Timestamp (UTC)</th><th>Event</th><th>Source IP</th><th>Attempts</th><th>Severity</th></tr>
 {% for a in alerts %}
@@ -79,8 +92,43 @@ footer {color:#64748b;margin-top:25px;font-size:12px}
 {% endfor %}
 </table>
 </div>
-<footer>SSH Threat Detection | Auto-refresh: 10 seconds | SOC Home Lab</footer>
+<footer>SSH Threat Detection | Manual refresh | SOC Home Lab</footer>
 </main>
+
+<script>
+function filterEvents() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const severity = document.getElementById('severity').value;
+    document.querySelectorAll('table tr').forEach((row, i) => {
+        if (i === 0) return;
+        const cells = row.querySelectorAll('td');
+        if (!cells.length) return;
+        row.hidden = !(row.textContent.toLowerCase().includes(q)
+            && (!severity || cells[cells.length-1].textContent.trim() === severity));
+    });
+}
+
+function exportCSV() {
+    const rows = Array.from(document.querySelectorAll('table tr'))
+        .filter(row => !row.hidden);
+    const csv = rows.map(row =>
+        Array.from(row.querySelectorAll('th,td')).map(cell => {
+            let value = cell.textContent.trim();
+            if (/^[=+@-]/.test(value)) value = "'" + value;
+            return '"' + value.replace(/"/g, '""') + '"';
+        }).join(',')
+    ).join(String.fromCharCode(10));
+    const url = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'soc-alerts.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById('search').addEventListener('input', filterEvents);
+document.getElementById('severity').addEventListener('change', filterEvents);
+</script>
 </body>
 </html>
 """, alerts=alerts[::-1], total=len(alerts),

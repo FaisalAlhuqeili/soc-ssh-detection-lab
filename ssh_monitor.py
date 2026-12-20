@@ -1,43 +1,66 @@
-import subprocess
-import re
 import json
+import logging
+import re
+import subprocess
 from collections import Counter
 from datetime import datetime, timezone
+from ipaddress import ip_address
 from pathlib import Path
 
-logs = subprocess.check_output(
-    ["journalctl", "-u", "ssh", "--since",
-     "5 minutes ago", "--no-pager"],
-    text=True
-)
+STATE = Path("alert_state.json")
+ALERTS = Path("security_alerts.jsonl")
 
-attempts = Counter(re.findall(
-    r"Failed password .*? from (\S+)", logs
-))
+def detect(logs):
+    attempts = Counter()
+    for source in re.findall(r"Failed password .*? from (\S+)", logs):
+        try:
+            attempts[str(ip_address(source))] += 1
+        except ValueError:
+            continue
 
-state = Path("alert_state.json")
-previous = json.loads(state.read_text()) if state.exists() else {}
-current = {}
-
-for ip, count in attempts.items():
-    if count >= 3:
-        severity = "HIGH" if count >= 5 else "MEDIUM"
-        alert = {
+    return [
+        {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "event": "Suspicious SSH activity",
             "source_ip": ip,
             "failed_attempts": count,
-            "severity": severity
+            "severity": "HIGH" if count >= 5 else "MEDIUM"
         }
+        for ip, count in attempts.items() if count >= 3
+    ]
 
-        current[ip] = count
-        print(json.dumps(alert, indent=2))
+def main():
+    try:
+        logs = subprocess.check_output(
+            ["journalctl", "-u", "ssh", "--since",
+             "5 minutes ago", "--no-pager"],
+            text=True, timeout=30
+        )
+        previous = json.loads(STATE.read_text()) if STATE.exists() else {}
+        current = {}
 
-        if count > previous.get(ip, 0):
-            with open("security_alerts.jsonl", "a") as f:
-                f.write(json.dumps(alert) + "\n")
+        for alert in detect(logs):
+            ip = alert["source_ip"]
+            count = alert["failed_attempts"]
+            current[ip] = count
 
-state.write_text(json.dumps(current))
+            if count > previous.get(ip, 0):
+                with ALERTS.open("a") as file:
+                    file.write(json.dumps(alert) + "\n")
+                print(json.dumps(alert))
 
-if not current:
-    print("[OK] No suspicious activity detected")
+        temporary = STATE.with_suffix(".tmp")
+        temporary.write_text(json.dumps(current))
+        temporary.replace(STATE)
+
+        if not current:
+            print("[OK] No suspicious activity detected")
+
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        logging.error("Monitoring failed: %s", error)
+        return 1
+
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
