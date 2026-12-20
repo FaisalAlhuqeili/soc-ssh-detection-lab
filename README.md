@@ -48,7 +48,7 @@ Detection was tested using controlled failed SSH login attempts within a local v
 - dashboard.py - Security monitoring dashboard
 - soc-monitor.service - Background monitoring service
 - requirements.txt - Python dependencies
-- screenshots/ - Project demonstrations
+- tests/test_monitor.py - Automated detection tests
 
 ## Setup
 
