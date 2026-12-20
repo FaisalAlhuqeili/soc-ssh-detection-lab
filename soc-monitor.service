@@ -1,0 +1,16 @@
+[Unit]
+Description=SOC SSH Threat Monitor
+After=network.target
+
+[Service]
+Type=simple
+User=soc-monitor
+Group=systemd-journal
+NoNewPrivileges=true
+WorkingDirectory=/opt/soc-lab/data
+ExecStart=/bin/bash -c 'while true; do /usr/bin/python3 /opt/soc-lab/ssh_monitor.py; sleep 30; done'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
