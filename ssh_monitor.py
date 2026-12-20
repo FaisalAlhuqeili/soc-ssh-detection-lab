@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import re
 import subprocess
 from collections import Counter
@@ -7,8 +8,9 @@ from datetime import datetime, timezone
 from ipaddress import ip_address
 from pathlib import Path
 
-STATE = Path("alert_state.json")
-ALERTS = Path("security_alerts.jsonl")
+DATA_DIR = Path(os.environ.get("SOC_DATA_DIR", Path(__file__).resolve().parent / "data"))
+STATE = DATA_DIR / "alert_state.json"
+ALERTS = Path(os.environ.get("SOC_ALERTS_PATH", DATA_DIR / "security_alerts.jsonl"))
 
 def detect(logs):
     attempts = Counter()
@@ -31,6 +33,8 @@ def detect(logs):
 
 def main():
     try:
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        ALERTS.parent.mkdir(parents=True, exist_ok=True)
         logs = subprocess.check_output(
             ["journalctl", "-u", "ssh", "--since",
              "5 minutes ago", "--no-pager"],

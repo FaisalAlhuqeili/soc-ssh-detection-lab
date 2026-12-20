@@ -8,6 +8,8 @@ User=soc-monitor
 Group=systemd-journal
 NoNewPrivileges=true
 WorkingDirectory=/opt/soc-lab/data
+Environment=SOC_DATA_DIR=/opt/soc-lab/data
+Environment=SOC_ALERTS_PATH=/opt/soc-lab/data/security_alerts.jsonl
 ExecStart=/bin/bash -c 'while true; do /usr/bin/python3 /opt/soc-lab/ssh_monitor.py; sleep 30; done'
 Restart=always
 RestartSec=5

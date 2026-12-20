@@ -1,20 +1,41 @@
 from flask import Flask, render_template_string
+import os
 from pathlib import Path
 import json
 
 app = Flask(__name__)
 
+
+def alerts_path():
+    """Return the alert file shared with the monitor.
+
+    Set SOC_ALERTS_PATH when the monitor and dashboard run from different
+    directories (for example, when the monitor is managed by systemd).
+    """
+    configured = os.environ.get("SOC_ALERTS_PATH")
+    if configured:
+        return Path(configured)
+    return Path(__file__).resolve().parent / "data" / "security_alerts.jsonl"
+
+
+def load_alerts(path):
+    alerts = []
+    if not path.exists():
+        return alerts
+
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            alert = json.loads(line)
+            if not {"timestamp", "event", "source_ip", "failed_attempts", "severity"} <= alert.keys():
+                continue
+            alerts.append(alert)
+        except (ValueError, TypeError):
+            continue
+    return alerts
+
 @app.route("/")
 def dashboard():
-    alerts = []
-    path = Path("/opt/soc-lab/data/security_alerts.jsonl")
-
-    if path.exists():
-        for line in path.read_text().splitlines():
-            try:
-                alerts.append(json.loads(line))
-            except ValueError:
-                continue
+    alerts = load_alerts(alerts_path())
 
     high = sum(a["severity"] == "HIGH" for a in alerts)
     medium = sum(a["severity"] == "MEDIUM" for a in alerts)
@@ -134,4 +155,5 @@ document.getElementById('severity').addEventListener('change', filterEvents);
 """, alerts=alerts[::-1], total=len(alerts),
      high=high, medium=medium, sources=sources)
 
-app.run(host="127.0.0.1", port=5000)
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000)
