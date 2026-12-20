@@ -1,21 +1,26 @@
 # SOC Home Lab - SSH Threat Detection
 
 ## Overview
-A cybersecurity home lab designed to monitor SSH
-authentication activity, detect suspicious login
-attempts, and visualize security alerts.
+
+A cybersecurity home lab designed to monitor SSH authentication activity, detect suspicious login attempts, and visualize security alerts using Python and Linux.
+
+## SOC Dashboard
+
+![SOC Dashboard](screenshots/SOC-Dashboard.png)
 
 ## Features
+
 - Automated SSH log monitoring
 - Failed login detection
 - Source IP identification
-- Severity classification
+- Threat severity classification
 - JSON-based security logging
 - Web-based SOC dashboard
 - Automated monitoring every 30 seconds
 - Dashboard refresh every 10 seconds
 
 ## Technologies
+
 - Ubuntu Server 24.04 LTS
 - Python 3
 - Flask
@@ -25,21 +30,36 @@ attempts, and visualize security alerts.
 - HTML and CSS
 
 ## Detection Rules
-- MEDIUM: 3-4 failed attempts
-- HIGH: 5 or more failed attempts
-- Detection window: 5 minutes
+
+| Severity | Failed Attempts |
+|----------|-----------------|
+| MEDIUM | 3-4 |
+| HIGH | 5 or more |
+
+Detection window: 5 minutes.
 
 ## Architecture
-SSH Logs -> Python Detection Engine ->
-JSON Security Alerts -> SOC Dashboard
 
-## Testing
-Detection was tested using controlled failed SSH
-login attempts within a local virtual environment.
+SSH Logs → Python Detection Engine → JSON Security Alerts → SOC Dashboard
+
+## Detection Testing
+
+![SSH Detection Test](screenshots/ssh-detection-test.png)
+
+Detection was tested using controlled failed SSH login attempts within a local virtual environment.
+
+## Project Structure
+
+- ssh_monitor.py - Threat detection engine
+- dashboard.py - Security monitoring dashboard
+- soc-monitor.service - Background monitoring service
+- requirements.txt - Python dependencies
+- screenshots/ - Project demonstrations
 
 ## Limitations
-This project is a learning environment, not a
-production SIEM or intrusion prevention system.
+
+This project is a learning environment, not a production SIEM or intrusion prevention system.
 
 ## Author
+
 Faisal Alhuqeili
