@@ -90,3 +90,19 @@ This project is a learning environment, not a production SIEM or intrusion preve
 ## Author
 
 Faisal Alhuqeili
+
+## Dashboard Features
+
+- Security event search by IP address and event details.
+- Severity filtering for HIGH and MEDIUM alerts.
+- CSV export of filtered security events.
+- Manual refresh to preserve active filters.
+
+## Automated Testing
+
+Run the detection tests:
+
+    python3 -m unittest discover -s tests -v
+
+The tests cover severity thresholds, IPv4 and IPv6,
+invalid addresses, and multiple source addresses.
