@@ -56,6 +56,33 @@ Detection was tested using controlled failed SSH login attempts within a local v
 - requirements.txt - Python dependencies
 - screenshots/ - Project demonstrations
 
+## Setup
+
+Tested on Ubuntu Server 24.04 LTS with Python 3 and OpenSSH.
+
+Install Python dependencies:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+The monitoring service uses `/opt/soc-lab` and requires a dedicated service account with access to the SSH journal.
+
+Start the dashboard after configuring the monitoring service:
+
+```bash
+.venv/bin/python dashboard.py
+```
+
+Dashboard: `http://127.0.0.1:5000`
+
+Check the monitoring service:
+
+```bash
+systemctl status soc-monitor
+```
+
 ## Limitations
 
 This project is a learning environment, not a production SIEM or intrusion prevention system.
