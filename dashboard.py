@@ -26,7 +26,13 @@ def load_alerts(path):
     for line in path.read_text(encoding="utf-8").splitlines():
         try:
             alert = json.loads(line)
+            if not isinstance(alert, dict):
+                continue
             if not {"timestamp", "event", "source_ip", "failed_attempts", "severity"} <= alert.keys():
+                continue
+            if not all(isinstance(alert[k], str) for k in ("timestamp", "event", "source_ip", "severity")):
+                continue
+            if type(alert["failed_attempts"]) is not int:
                 continue
             alerts.append(alert)
         except (ValueError, TypeError):
