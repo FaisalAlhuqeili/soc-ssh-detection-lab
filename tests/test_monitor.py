@@ -47,7 +47,7 @@ class TestSSHDetection(unittest.TestCase):
                 "failed_attempts": 5,
                 "severity": "HIGH",
             }, handle)
-            handle.write("\nnot-json\n{}\n")
+            handle.write("\nnot-json\n{}\n[]\nnull\n123\n")
             alert_file = handle.name
 
         previous = os.environ.get("SOC_ALERTS_PATH")
